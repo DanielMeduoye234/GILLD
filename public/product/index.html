@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Atelier Studio — GILLD</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0E0D0C',
+                        noir: '#151413',
+                        espresso: '#1E1C1A',
+                        stone: '#2A2724',
+                        alabaster: '#FAF8F5',
+                        linen: '#F3F0EA',
+                        gilt: '#C5A880',
+                        'gilt-hover': '#D9BC94',
+                        brass: '#D4AF37',
+                        palladium: '#DFE3E6',
+                        oxblood: '#4D1C22'
+                    },
+                    fontFamily: {
+                        serif: ['Italiana', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    letterSpacing: {
+                        'ultra': '0.28em',
+                        'editorial': '0.18em'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="/assets/js/three-bag-generator.js"></script>
+    <script src="/assets/js/image-to-3d.js"></script>
+    <script src="/assets/js/three-viewer.js"></script>
+    <script src="/assets/js/gilld-notify.js"></script>
+    <script src="/assets/js/gilld-auth.js"></script>
+    <script src="/assets/js/gilld-nav.js"></script>
+</head>
+<body class="bg-alabaster text-obsidian font-sans antialiased flex flex-col min-h-screen">
+
+    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
+        <span class="text-white/65 truncate">Florentine Hand-Stitched Leatherwork · Worldwide Insured Courier</span>
+        <div class="hidden md:flex items-center space-x-6 text-white/70">
+            <a href="/sell" class="hover:text-gilt transition-colors">Consign a Bag</a>
+            <span class="text-white/20">|</span>
+            <a href="/admin" class="hover:text-gilt transition-colors">Atelier Access (/admin)</a>
+        </div>
+    </div>
+
+    <header class="bg-alabaster/90 backdrop-blur-md border-b border-stone/10 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-3 md:flex items-center justify-between">
+            <div class="flex items-center">
+                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden -ml-2">
+                    <span class="gilld-burger-bar"></span>
+                    <span class="gilld-burger-bar"></span>
+                </button>
+                <a href="/catalog" class="hidden md:flex items-center space-x-2 text-xs uppercase tracking-editorial text-stone/70 hover:text-obsidian transition-colors">
+                    <span>&larr; Curation</span>
+                </a>
+            </div>
+
+            <a href="/" class="flex flex-col items-center justify-self-center group text-center">
+                <div class="flex items-center space-x-1.5 sm:space-x-2">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-gilt transform group-hover:rotate-45 transition-transform duration-500" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5">
+                        <circle cx="50" cy="50" r="42" stroke="#C5A880" stroke-width="3" stroke-dasharray="2 3"/>
+                        <rect x="28" y="28" width="44" height="44" rx="6" stroke="#0E0D0C" stroke-width="4.5"/>
+                        <path d="M42 50H58M50 42V58" stroke="#C5A880" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                    <span class="font-serif text-2xl sm:text-3xl md:text-4xl tracking-ultra uppercase">GILLD</span>
+                </div>
+                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.28em] sm:tracking-[0.3em] text-stone/60 font-sans">Maison de Maroquinerie</span>
+            </a>
+
+            <div class="flex items-center justify-end space-x-3 sm:space-x-5 text-[12px] uppercase tracking-editorial">
+                <div id="gilld-auth-slot" class="hidden md:flex items-center"></div>
+                <a href="/checkout" class="flex items-center space-x-1.5 sm:space-x-2 hover:text-gilt transition-colors">
+                    <svg class="w-4 h-4 md:hidden text-obsidian" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    <span class="hidden md:inline font-serif text-sm">Bag</span>
+                    <span id="cart-counter" class="w-5 h-5 rounded-full bg-obsidian text-alabaster text-[10px] flex items-center justify-center font-sans">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
+            
+            <!-- Left: Pure Luxury Spatial 3D Stage (7 cols) -->
+            <div class="lg:col-span-7 bg-white border border-stone/10 p-4 sm:p-8 shadow-sm">
+                <div class="flex justify-between items-center mb-4 pb-4 border-b border-stone/10 text-[10px] sm:text-[11px] uppercase tracking-editorial">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gilt"></span>
+                        <span id="stage-mode-label" class="font-medium text-obsidian">3D Spatial Studio</span>
+                    </div>
+                    <span class="text-stone/50">Drag to Tilt · Zoom</span>
+                </div>
+
+                <!-- Clean Unobstructed 3D Bag Viewport (Zero Overlapping Buttons) -->
+                <div id="product-3d-stage" class="relative w-full h-[360px] sm:h-[520px] overflow-hidden transition-all duration-500" style="background: linear-gradient(to bottom, #F7F6F2, #EEECE6);">
+                    <div id="product-3d-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+                </div>
+
+                <!-- Quiet Hairline Studio Control Bar Below Stage -->
+                <div class="mt-5 pt-5 border-t border-stone/10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase tracking-editorial">
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-stone/50 mr-1.5">Atmosphere:</span>
+                        <button onclick="setStudioLight('daylight', this)" class="light-btn px-3 py-1.5 bg-obsidian text-alabaster transition-colors">Daylight</button>
+                        <button onclick="setStudioLight('golden', this)" class="light-btn px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Golden Hour</button>
+                        <button onclick="setStudioLight('noir', this)" class="light-btn px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Darkroom</button>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button id="autorotate-btn" onclick="toggleViewerRotation()" class="px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
+                            Auto-Sway: ON
+                        </button>
+                        <button onclick="resetViewerAngle()" class="px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
+                            Reset View
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Architectural Dimension Calipers -->
+                <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-stone/10 text-center text-xs uppercase tracking-editorial">
+                    <div class="bg-linen/60 p-3.5">
+                        <span class="text-stone/50 block text-[10px]">Width</span>
+                        <span id="caliper-width" class="font-serif text-lg text-obsidian mt-0.5 block">28.0 cm</span>
+                    </div>
+                    <div class="bg-linen/60 p-3.5">
+                        <span class="text-stone/50 block text-[10px]">Height</span>
+                        <span id="caliper-height" class="font-serif text-lg text-obsidian mt-0.5 block">19.5 cm</span>
+                    </div>
+                    <div class="bg-linen/60 p-3.5">
+                        <span class="text-stone/50 block text-[10px]">Depth</span>
+                        <span id="caliper-depth" class="font-serif text-lg text-obsidian mt-0.5 block">8.0 cm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Pure Luxury Editorial Details (5 cols) -->
+            <div class="lg:col-span-5 space-y-8">
+                <div class="border-b border-stone/10 pb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <span id="prod-kicker" class="text-[11px] uppercase tracking-editorial text-gilt font-semibold">GILLD Atelier</span>
+                        <span id="prod-condition" class="text-[10px] uppercase tracking-editorial px-2.5 py-1 bg-linen text-stone/80 border border-stone/15">
+                            Pristine Atelier
+                        </span>
+                    </div>
+                    <h1 id="prod-title" class="font-serif text-4xl sm:text-5xl text-obsidian uppercase leading-[1.05]">The Arcadian Crescent</h1>
+                    <p id="prod-subtitle" class="text-xs text-stone/60 uppercase tracking-editorial mt-2">Sculptural Leatherwork</p>
+
+                    <div class="mt-5 flex items-baseline space-x-4">
+                        <span id="prod-price" class="font-serif text-3xl font-normal text-obsidian">$1,450.00</span>
+                        <span class="text-[11px] text-stone/50 uppercase tracking-editorial">Insured Courier Included</span>
+                    </div>
+                </div>
+
+                <!-- Description & Craftsmanship -->
+                <div class="text-sm text-stone/80 leading-relaxed font-light space-y-4">
+                    <p id="prod-description">Constructed from a single continuous swathe of French box calf leather.</p>
+                    <div class="bg-white border border-stone/10 p-5 space-y-2">
+                        <span class="text-[10px] uppercase tracking-editorial text-gilt font-semibold block">Craftsmanship Dossier</span>
+                        <p id="prod-notes" class="text-xs text-stone/75 leading-relaxed">Hand-stitched in Florence with beeswaxed linen thread.</p>
+                    </div>
+                </div>
+
+                <!-- Provenance & Hardware Specs -->
+                <div class="border-t border-b border-stone/10 py-5 space-y-3 text-xs">
+                    <div class="flex justify-between">
+                        <span class="uppercase tracking-editorial text-stone/50">Hardware Casting</span>
+                        <span id="prod-hardware" class="text-obsidian font-medium">Champagne Gold</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="uppercase tracking-editorial text-stone/50">Provenance Origin</span>
+                        <span id="prod-origin" class="text-obsidian font-medium">Atelier Florence, Italy</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="uppercase tracking-editorial text-stone/50">Archive Serial</span>
+                        <span id="prod-serial" class="text-obsidian font-mono text-[11px]">GILLD-ATELIER-01</span>
+                    </div>
+                </div>
+
+                <!-- Acquisition CTA -->
+                <div class="space-y-3 pt-2">
+                    <button onclick="acquireCurrentPiece()" class="w-full py-4 bg-obsidian text-alabaster uppercase tracking-editorial text-xs font-semibold hover:bg-gilt hover:text-obsidian transition-colors shadow-lg">
+                        Acquire Piece · Add to Bag
+                    </button>
+                    <a href="/sell" class="block text-center py-3.5 border border-stone/20 uppercase tracking-editorial text-xs hover:border-obsidian transition-colors text-stone/80">
+                        Consign a Similar Piece &rarr;
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-obsidian text-alabaster border-t border-white/10 py-12 mt-20 text-center text-xs text-white/50 uppercase tracking-editorial">
+        <p>&copy; 2026 GILLD Atelier. Maison de Maroquinerie Florence · Paris · New York.</p>
+    </footer>
+
+    <script>
+        let viewerInstance = null;
+        let currentProduct = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            let prodId = pathParts[pathParts.length - 1];
+            if (prodId === 'product' || !prodId) {
+                const params = new URLSearchParams(window.location.search);
+                prodId = params.get('id') || 'gilld-arcadian-crescent';
+            }
+
+            fetch('/api/products/' + prodId)
+                .then(r => r.json())
+                .then(data => {
+                    currentProduct = data;
+                    hydrateProductView(data);
+                })
+                .catch(() => {
+                    currentProduct = {
+                        id: 'gilld-arcadian-crescent',
+                        title: 'The Arcadian Crescent',
+                        subtitle: 'Edition No. 01 — Sculptural Saddle Silhouette',
+                        brand: 'GILLD',
+                        category: 'Shoulder',
+                        price: 1450,
+                        condition: 'Pristine Atelier',
+                        origin: 'Atelier Florence, Italy',
+                        image_url: '/assets/images/bags/arcadian-crescent.png',
+                        description: 'Constructed from a single continuous swathe of French box calf leather.',
+                        craftsmanship_notes: 'Hand-stitched in Florence with beeswaxed linen thread.',
+                        threed_config: { silhouette: 'crescent', model_type: 'spatial_3d', model_url: null, remove_bg: true, hardware: 'Champagne Gold', dimensions_cm: { width: 28, height: 19.5, depth: 8 } }
+                    };
+                    hydrateProductView(currentProduct);
+                });
+        });
+
+        function hydrateProductView(p) {
+            document.getElementById('prod-kicker').innerText = `${p.brand || 'GILLD'} · ${p.category || 'Atelier'}`;
+            document.getElementById('prod-title').innerText = p.title;
+            document.getElementById('prod-subtitle').innerText = p.subtitle || '';
+            document.getElementById('prod-price').innerText = '$' + p.price.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            document.getElementById('prod-description').innerText = p.description || '';
+            document.getElementById('prod-notes').innerText = p.craftsmanship_notes || '';
+            document.getElementById('prod-condition').innerText = p.condition || 'Pristine Atelier';
+            document.getElementById('prod-origin').innerText = p.origin || 'Atelier Florence, Italy';
+            document.getElementById('prod-serial').innerText = 'GILLD-' + (p.id || 'ARC').slice(-6).toUpperCase();
+
+            const cfg = p.threed_config || {};
+            document.getElementById('prod-hardware').innerText = cfg.hardware || 'Champagne Gold';
+            document.getElementById('stage-mode-label').innerText = cfg.model_url ? 'True 360° 3D Model' : '3D Spatial Studio';
+
+            if (cfg.dimensions_cm) {
+                document.getElementById('caliper-width').innerText = cfg.dimensions_cm.width + ' cm';
+                document.getElementById('caliper-height').innerText = cfg.dimensions_cm.height + ' cm';
+                document.getElementById('caliper-depth').innerText = cfg.dimensions_cm.depth + ' cm';
+            }
+
+            viewerInstance = new GilldThreeViewer('product-3d-canvas', {
+                imageUrl: p.image_url,
+                modelUrl: cfg.model_url || null,
+                modelType: cfg.model_type || 'spatial_3d',
+                silhouette: cfg.silhouette || 'crescent',
+                hardware: cfg.hardware || 'Champagne Gold',
+                removeBg: cfg.remove_bg !== undefined ? cfg.remove_bg : true,
+                autoRotate: true
+            });
+        }
+
+        function setStudioLight(preset, btn) {
+            if (!viewerInstance) return;
+            viewerInstance.setStudioEnvironment(preset);
+            document.querySelectorAll('.light-btn').forEach(b => {
+                b.classList.remove('bg-obsidian', 'text-alabaster');
+                b.classList.add('border', 'border-stone/20', 'text-stone/80');
+            });
+            if (btn) {
+                btn.classList.add('bg-obsidian', 'text-alabaster');
+                btn.classList.remove('border', 'border-stone/20', 'text-stone/80');
+            }
+        }
+
+        function toggleViewerRotation() {
+            if (!viewerInstance) return;
+            const active = viewerInstance.toggleAutoRotate();
+            document.getElementById('autorotate-btn').innerText = 'Auto-Sway: ' + (active ? 'ON' : 'OFF');
+        }
+
+        function resetViewerAngle() {
+            if (viewerInstance) viewerInstance.resetView();
+        }
+
+        function acquireCurrentPiece() {
+            if (!currentProduct) return;
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('gilld_cart') || '[]'); } catch (e) {}
+            const idx = cart.findIndex(c => c.id === currentProduct.id);
+            if (idx >= 0) {
+                cart[idx].quantity = (cart[idx].quantity || 1) + 1;
+            } else {
+                cart.push({
+                    id: currentProduct.id,
+                    title: currentProduct.title,
+                    price: currentProduct.price,
+                    quantity: 1,
+                    image_url: currentProduct.image_url,
+                    material: (currentProduct.materials && currentProduct.materials[0] && currentProduct.materials[0].name) || 'Box Calfskin',
+                    hardware: (currentProduct.threed_config && currentProduct.threed_config.hardware) || 'Champagne Gold'
+                });
+            }
+            localStorage.setItem('gilld_cart', JSON.stringify(cart));
+            if (window.GilldNotify) {
+                window.GilldNotify.toast({
+                    title: 'Added to Your Bag',
+                    message: `${currentProduct.title} reserved. Proceeding to Flutterwave checkout...`,
+                    type: 'success',
+                    duration: 1800
+                });
+            }
+            setTimeout(() => { window.location.href = '/checkout'; }, 650);
+        }
+    </script>
+</body>
+</html>

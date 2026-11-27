@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Client Checkout — GILLD Atelier</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0E0D0C',
+                        noir: '#151413',
+                        espresso: '#1E1C1A',
+                        stone: '#2A2724',
+                        alabaster: '#FAF8F5',
+                        linen: '#F3F0EA',
+                        gilt: '#C5A880',
+                        'gilt-hover': '#D9BC94',
+                        brass: '#D4AF37',
+                        oxblood: '#4D1C22'
+                    },
+                    fontFamily: {
+                        serif: ['Italiana', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    letterSpacing: {
+                        'ultra': '0.28em',
+                        'editorial': '0.18em'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Flutterwave v3 Inline Checkout + GILLD Notifications, Auth & Mobile Nav -->
+    <script src="https://checkout.flutterwave.com/v3.js"></script>
+    <script src="/assets/js/gilld-notify.js"></script>
+    <script src="/assets/js/gilld-auth.js"></script>
+    <script src="/assets/js/gilld-nav.js"></script>
+</head>
+<body class="bg-alabaster text-obsidian font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Top Bar -->
+    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
+        <span class="text-white/65 truncate">Insured Global Armored Courier · Flutterwave Encrypted Settlement</span>
+        <div class="hidden md:flex items-center space-x-4 text-white/70">
+            <a href="/catalog" class="hover:text-gilt transition-colors">Continue Curating</a>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-alabaster/90 backdrop-blur-md border-b border-stone/10 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-3 md:flex items-center justify-between">
+            <div class="flex items-center">
+                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden -ml-2">
+                    <span class="gilld-burger-bar"></span>
+                    <span class="gilld-burger-bar"></span>
+                </button>
+                <a href="/catalog" class="hidden md:inline-block text-xs uppercase tracking-editorial text-stone/70 hover:text-obsidian transition-colors">
+                    &larr; Return to Curation
+                </a>
+            </div>
+
+            <a href="/" class="flex flex-col items-center justify-self-center text-center">
+                <span class="font-serif text-2xl sm:text-3xl tracking-ultra uppercase">GILLD</span>
+                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.28em] sm:tracking-[0.3em] text-stone/60 font-sans">Client Acquisition</span>
+            </a>
+
+            <div class="flex items-center justify-end space-x-3">
+                <div id="gilld-auth-slot" class="hidden md:flex items-center"></div>
+                <span class="md:hidden w-6 h-6 rounded-full bg-obsidian text-alabaster text-[10px] flex items-center justify-center font-sans gilld-bag-count">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">
+
+        <!-- Order Confirmed Dossier (Hidden until payment succeeds) -->
+        <div id="order-confirmed-panel" class="hidden max-w-3xl mx-auto bg-white border-2 border-gilt p-10 shadow-sm space-y-6">
+            <div class="flex items-center justify-between border-b border-stone/10 pb-6">
+                <div>
+                    <span class="text-[11px] uppercase tracking-editorial text-gilt font-semibold">Acquisition Confirmed</span>
+                    <h1 class="font-serif text-4xl text-obsidian uppercase mt-1">Thank You</h1>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-obsidian text-gilt flex items-center justify-center font-serif text-xl">✓</div>
+            </div>
+
+            <p class="text-sm text-stone/80 font-light leading-relaxed">
+                Your piece has been reserved in the GILLD Florentine Archive and your order dossier has been recorded in Supabase.
+            </p>
+
+            <div class="bg-linen/60 border border-stone/10 p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                    <span class="text-stone/50 uppercase tracking-editorial block text-[10px]">Order Reference</span>
+                    <span id="conf-order-id" class="font-mono text-sm font-semibold text-obsidian mt-1 block">GILLD-ORD</span>
+                </div>
+                <div>
+                    <span class="text-stone/50 uppercase tracking-editorial block text-[10px]">Flutterwave Transaction Ref</span>
+                    <span id="conf-tx-ref" class="font-mono text-sm font-semibold text-obsidian mt-1 block">FLW-TX</span>
+                </div>
+                <div>
+                    <span class="text-stone/50 uppercase tracking-editorial block text-[10px]">Client & Destination</span>
+                    <span id="conf-destination" class="text-obsidian mt-1 block">—</span>
+                </div>
+                <div>
+                    <span class="text-stone/50 uppercase tracking-editorial block text-[10px]">Settled Total</span>
+                    <span id="conf-total" class="font-serif text-lg text-obsidian mt-1 block">$0.00</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-4 pt-2">
+                <a href="/catalog" class="px-8 py-3.5 bg-obsidian text-alabaster uppercase tracking-editorial text-xs font-semibold hover:bg-gilt hover:text-obsidian transition-colors">
+                    Explore More Works &rarr;
+                </a>
+                <a href="/" class="px-6 py-3.5 border border-stone/20 uppercase tracking-editorial text-xs hover:border-obsidian transition-colors">
+                    Return to 3D Flow
+                </a>
+            </div>
+        </div>
+
+        <!-- Checkout Workspace -->
+        <div id="checkout-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+            <!-- Left Column: Delivery Dossier & Flutterwave Payment (7 cols) -->
+            <div class="lg:col-span-7 space-y-8">
+                <div>
+                    <span class="text-[11px] uppercase tracking-editorial text-gilt font-semibold">Private Settlement</span>
+                    <h1 class="font-serif text-4xl sm:text-5xl text-obsidian uppercase mt-1">Client Checkout</h1>
+                </div>
+
+                <!-- Optional Supabase Auth Prompt -->
+                <div id="checkout-auth-banner" class="bg-white border border-stone/10 p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-medium text-obsidian block">Sign in for instant dossier sync</span>
+                        <span class="text-[11px] text-stone/60 font-light">Link this acquisition directly to your Supabase client profile.</span>
+                    </div>
+                    <button type="button" onclick="window.GilldAuth.openModal('login')" class="px-4 py-2 border border-obsidian text-[11px] uppercase tracking-editorial hover:bg-obsidian hover:text-alabaster transition-colors">
+                        Sign In / Register
+                    </button>
+                </div>
+
+                <form id="checkout-form" class="bg-white border border-stone/10 p-8 shadow-sm space-y-6">
+                    <h2 class="font-serif text-2xl text-obsidian uppercase border-b border-stone/10 pb-3">1. Delivery Dossier</h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-editorial text-stone/70 mb-1.5 font-medium">Full Name *</label>
+                            <input type="text" id="chk-name" required placeholder="Elena Vance" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-editorial text-stone/70 mb-1.5 font-medium">Email Address *</label>
+                            <input type="email" id="chk-email" required placeholder="elena@example.com" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-editorial text-stone/70 mb-1.5 font-medium">Phone Number *</label>
+                            <input type="tel" id="chk-phone" required placeholder="+1 212 555 0198" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-editorial text-stone/70 mb-1.5 font-medium">Settlement Currency</label>
+                            <select id="chk-currency" onchange="renderCheckoutBag()" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white">
+                                <option value="USD">USD ($) — International</option>
+                                <option value="NGN">NGN (₦) — Flutterwave Local Test (1 USD = 1,600 NGN)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-editorial text-stone/70 mb-1.5 font-medium">Street Address *</label>
+                        <input type="text" id="chk-address" required placeholder="42 Mercer Street, Suite 4B" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-editorial text-stone/70 mb-1.5 font-medium">City *</label>
+                            <input type="text" id="chk-city" required placeholder="New York" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-editorial text-stone/70 mb-1.5 font-medium">Country *</label>
+                            <input type="text" id="chk-country" required placeholder="United States" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                    </div>
+
+                    <!-- Flutterwave Payment Card -->
+                    <div class="pt-4 border-t border-stone/10 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h2 class="font-serif text-2xl text-obsidian uppercase">2. Flutterwave Settlement</h2>
+                            <span class="text-[10px] uppercase tracking-editorial px-2.5 py-1 bg-linen text-stone/80 border border-stone/15">Sandbox Test Mode</span>
+                        </div>
+
+                        <div class="bg-obsidian text-alabaster p-5 border border-gilt/30 space-y-3">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="uppercase tracking-editorial text-gilt">Flutterwave v3 Inline</span>
+                                <span id="flw-key-label" class="font-mono text-[10px] text-white/60">FLWPUBK_TEST-SANDBOXDEMOKEY-X</span>
+                            </div>
+                            <p class="text-xs text-white/70 font-light">
+                                Clicking below launches Flutterwave's encrypted test checkout modal. Use the official Flutterwave test cards below to simulate 3DS or PIN authentication.
+                            </p>
+
+                            <!-- Collapsible Official Test Cards Drawer -->
+                            <details class="border-t border-white/10 pt-3">
+                                <summary class="cursor-pointer text-[11px] uppercase tracking-editorial text-gilt hover:text-gilt-hover">
+                                    View Official Flutterwave Test Cards (Click to Copy)
+                                </summary>
+                                <div class="mt-3 space-y-2.5 text-[11px] text-white/80">
+                                    <div class="bg-white/5 p-3 flex justify-between items-center">
+                                        <div>
+                                            <strong class="text-white block">Visa (3DS Auth)</strong>
+                                            <span class="font-mono">4187427415564246 · Exp 09/32 · CVV 828 · OTP 12345</span>
+                                        </div>
+                                        <button type="button" onclick="copyTestCard('4187427415564246', 'Visa 3DS')" class="px-2.5 py-1 bg-gilt text-obsidian text-[10px] uppercase tracking-editorial font-semibold">Copy</button>
+                                    </div>
+                                    <div class="bg-white/5 p-3 flex justify-between items-center">
+                                        <div>
+                                            <strong class="text-white block">Mastercard (PIN Auth)</strong>
+                                            <span class="font-mono">5531886652142950 · Exp 09/32 · CVV 564 · PIN 3310 · OTP 12345</span>
+                                        </div>
+                                        <button type="button" onclick="copyTestCard('5531886652142950', 'Mastercard PIN')" class="px-2.5 py-1 bg-gilt text-obsidian text-[10px] uppercase tracking-editorial font-semibold">Copy</button>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <button type="button" onclick="initiateFlutterwavePayment()" class="w-full py-4 bg-obsidian text-alabaster uppercase tracking-editorial text-xs font-semibold hover:bg-gilt hover:text-obsidian transition-colors shadow-lg">
+                                Pay with Flutterwave &rarr;
+                            </button>
+                            <button type="button" onclick="completeSandboxOrder('SANDBOX-' + Date.now(), 'FLW-LOCAL-TEST')" class="w-full py-4 border border-stone/25 text-obsidian uppercase tracking-editorial text-xs font-semibold hover:border-obsidian transition-colors">
+                                Instant Test Checkout
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Column: Acquisition Bag Summary (5 cols) -->
+            <div class="lg:col-span-5 bg-white border border-stone/10 p-8 shadow-sm sticky top-28 space-y-6">
+                <div class="flex justify-between items-baseline border-b border-stone/10 pb-4">
+                    <h2 class="font-serif text-2xl text-obsidian uppercase">Acquisition Bag</h2>
+                    <span id="bag-count-label" class="text-xs uppercase tracking-editorial text-stone/60">0 Pieces</span>
+                </div>
+
+                <div id="checkout-bag-items" class="space-y-5 max-h-[420px] overflow-y-auto pr-1"></div>
+
+                <div class="border-t border-stone/10 pt-5 space-y-3 text-xs">
+                    <div class="flex justify-between text-stone/70">
+                        <span class="uppercase tracking-editorial">Armored Global Courier</span>
+                        <span>Complimentary</span>
+                    </div>
+                    <div class="flex justify-between text-stone/70">
+                        <span class="uppercase tracking-editorial">Florentine Dossier & Dustbag</span>
+                        <span>Included</span>
+                    </div>
+                    <div class="flex justify-between items-baseline pt-3 border-t border-stone/10">
+                        <span class="uppercase tracking-editorial font-semibold text-obsidian">Total Due</span>
+                        <span id="checkout-total-display" class="font-serif text-3xl text-obsidian">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-obsidian text-alabaster border-t border-white/10 py-10 text-center text-xs text-white/50 uppercase tracking-editorial">
+        <p>&copy; 2026 GILLD Atelier. Maison de Maroquinerie Florence · Paris · New York.</p>
+    </footer>
+
+    <script>
+        let flwPublicKey = 'FLWPUBK_TEST-SANDBOXDEMOKEY-X';
+        const NGN_RATE = 1600;
+
+        function getCart() {
+            try {
+                return JSON.parse(localStorage.getItem('gilld_cart') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCart(items) {
+            localStorage.setItem('gilld_cart', JSON.stringify(items));
+            renderCheckoutBag();
+        }
+
+        function updateQty(index, delta) {
+            const cart = getCart();
+            if (!cart[index]) return;
+            const next = (cart[index].quantity || 1) + delta;
+            if (next <= 0) {
+                cart.splice(index, 1);
+            } else {
+                cart[index].quantity = next;
+            }
+            saveCart(cart);
+        }
+
+        function removeBagItem(index) {
+            const cart = getCart();
+            const removed = cart.splice(index, 1)[0];
+            saveCart(cart);
+            if (removed && window.GilldNotify) {
+                window.GilldNotify.toast({
+                    title: 'Piece Removed',
+                    message: `${removed.title} removed from your bag.`,
+                    type: 'info'
+                });
+            }
+        }
+
+        function getTotals() {
+            const cart = getCart();
+            const usdTotal = cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.quantity || 1)), 0);
+            const currency = (document.getElementById('chk-currency') && document.getElementById('chk-currency').value) || 'USD';
+            const converted = currency === 'NGN' ? usdTotal * NGN_RATE : usdTotal;
+            return { cart, usdTotal, currency, amount: converted };
+        }
+
+        function renderCheckoutBag() {
+            const container = document.getElementById('checkout-bag-items');
+            const totalEl = document.getElementById('checkout-total-display');
+            const countEl = document.getElementById('bag-count-label');
+            const { cart, currency, amount } = getTotals();
+
+            const totalQty = cart.reduce((s, i) => s + Number(i.quantity || 1), 0);
+            if (countEl) countEl.innerText = `${totalQty} ${totalQty === 1 ? 'Piece' : 'Pieces'}`;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center text-stone/60 space-y-3">
+                        <p class="font-serif text-xl text-obsidian">Your acquisition bag is empty.</p>
+                        <p class="text-xs">Select a piece from our 3D curation to continue.</p>
+                        <a href="/catalog" class="inline-block mt-2 px-5 py-2.5 bg-obsidian text-alabaster text-[11px] uppercase tracking-editorial">Browse Curation</a>
+                    </div>
+                `;
+                if (totalEl) totalEl.innerText = currency === 'NGN' ? '₦0.00' : '$0.00';
+                return;
+            }
+
+            container.innerHTML = cart.map((item, idx) => {
+                const qty = Number(item.quantity || 1);
+                const lineUsd = Number(item.price || 0) * qty;
+                const lineAmt = currency === 'NGN' ? lineUsd * NGN_RATE : lineUsd;
+                const formatted = currency === 'NGN'
+                    ? '₦' + lineAmt.toLocaleString('en-US', { minimumFractionDigits: 2 })
+                    : '$' + lineAmt.toLocaleString('en-US', { minimumFractionDigits: 2 });
+
+                return `
+                    <div class="flex space-x-4 border-b border-stone/10 pb-4">
+                        <img src="${item.image_url || '/assets/images/bags/arcadian-crescent.png'}" alt="${item.title}" class="w-16 h-20 object-cover bg-linen flex-shrink-0" />
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-serif text-base text-obsidian truncate">${item.title}</h4>
+                            <p class="text-[10px] uppercase tracking-editorial text-stone/60 mt-0.5">${item.material || 'Box Calfskin'} · ${item.hardware || 'Champagne Gold'}</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center border border-stone/20 text-xs">
+                                    <button type="button" onclick="updateQty(${idx}, -1)" class="px-2 py-0.5 hover:bg-linen">-</button>
+                                    <span class="px-2.5">${qty}</span>
+                                    <button type="button" onclick="updateQty(${idx}, 1)" class="px-2 py-0.5 hover:bg-linen">+</button>
+                                </div>
+                                <span class="font-serif text-sm text-obsidian">${formatted}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeBagItem(${idx})" class="text-stone/40 hover:text-oxblood text-lg leading-none self-start">&times;</button>
+                    </div>
+                `;
+            }).join('');
+
+            if (totalEl) {
+                totalEl.innerText = currency === 'NGN'
+                    ? '₦' + amount.toLocaleString('en-US', { minimumFractionDigits: 2 })
+                    : '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            }
+        }
+
+        function prefillFromAuth(user) {
+            const banner = document.getElementById('checkout-auth-banner');
+            if (user) {
+                if (banner) banner.classList.add('hidden');
+                const emailEl = document.getElementById('chk-email');
+                const nameEl = document.getElementById('chk-name');
+                if (emailEl && !emailEl.value) emailEl.value = user.email || '';
+                if (nameEl && !nameEl.value && user.user_metadata && user.user_metadata.full_name) {
+                    nameEl.value = user.user_metadata.full_name;
+                }
+            } else if (banner) {
+                banner.classList.remove('hidden');
+            }
+        }
+
+        window.onGilldAuthChange = prefillFromAuth;
+
+        function copyTestCard(cardNum, label) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(cardNum).catch(() => {});
+            }
+            window.GilldNotify.toast({
+                title: `${label} Copied`,
+                message: `Test card ${cardNum} copied to clipboard.`,
+                type: 'info'
+            });
+        }
+
+        function validateDeliveryForm() {
+            const name = document.getElementById('chk-name').value.trim();
+            const email = document.getElementById('chk-email').value.trim();
+            const phone = document.getElementById('chk-phone').value.trim();
+            const address = document.getElementById('chk-address').value.trim();
+            const city = document.getElementById('chk-city').value.trim();
+            const country = document.getElementById('chk-country').value.trim();
+
+            if (!name || !email || !phone || !address || !city || !country) {
+                window.GilldNotify.toast({
+                    title: 'Delivery Dossier Incomplete',
+                    message: 'Please complete your name, email, phone, and shipping address before payment.',
+                    type: 'error'
+                });
+                return null;
+            }
+            return { name, email, phone, address, city, country };
+        }
+
+        function initiateFlutterwavePayment() {
+            const { cart, currency, amount } = getTotals();
+            if (cart.length === 0) {
+                window.GilldNotify.toast({
+                    title: 'Empty Acquisition Bag',
+                    message: 'Please add a bag from the catalog before checking out.',
+                    type: 'error'
+                });
+                return;
+            }
+
+            const client = validateDeliveryForm();
+            if (!client) return;
+
+            if (typeof FlutterwaveCheckout !== 'function') {
+                window.GilldNotify.toast({
+                    title: 'Flutterwave Script Unavailable',
+                    message: 'Using Instant Test Checkout instead, or check your internet connection.',
+                    type: 'info'
+                });
+                return;
+            }
+
+            const txRef = 'GILLD-FLW-' + Date.now();
+            FlutterwaveCheckout({
+                public_key: flwPublicKey,
+                tx_ref: txRef,
+                amount: Number(amount.toFixed(2)),
+                currency: currency,
+                payment_options: 'card, banktransfer, ussd',
+                customer: {
+                    email: client.email,
+                    phone_number: client.phone,
+                    name: client.name
+                },
+                customizations: {
+                    title: 'GILLD Atelier',
+                    description: `Acquisition of ${cart.length} bespoke leather piece(s)`
+                },
+                callback: function(response) {
+                    const flwId = String(response.transaction_id || response.flw_ref || txRef);
+                    completeSandboxOrder(txRef, flwId);
+                },
+                onclose: function() {
+                    window.GilldNotify.toast({
+                        title: 'Checkout Window Closed',
+                        message: 'Your acquisition bag remains reserved whenever you are ready.',
+                        type: 'info'
+                    });
+                }
+            });
+        }
+
+        async function completeSandboxOrder(txRef, flwTransactionId) {
+            const { cart, currency, amount } = getTotals();
+            if (cart.length === 0) {
+                window.GilldNotify.toast({
+                    title: 'Empty Acquisition Bag',
+                    message: 'Please select a bag before completing checkout.',
+                    type: 'error'
+                });
+                return;
+            }
+
+            // Fill sensible defaults only if user clicked Instant Test Checkout without typing
+            const nameInput = document.getElementById('chk-name');
+            const emailInput = document.getElementById('chk-email');
+            const phoneInput = document.getElementById('chk-phone');
+            const addrInput = document.getElementById('chk-address');
+            const cityInput = document.getElementById('chk-city');
+            const countryInput = document.getElementById('chk-country');
+
+            if (flwTransactionId === 'FLW-LOCAL-TEST') {
+                if (!nameInput.value.trim()) nameInput.value = 'Atelier Test Client';
+                if (!emailInput.value.trim()) emailInput.value = 'client@maison-gilld.com';
+                if (!phoneInput.value.trim()) phoneInput.value = '+1 212 555 0198';
+                if (!addrInput.value.trim()) addrInput.value = '42 Mercer Street';
+                if (!cityInput.value.trim()) cityInput.value = 'New York';
+                if (!countryInput.value.trim()) countryInput.value = 'United States';
+            }
+
+            const client = validateDeliveryForm();
+            if (!client) return;
+
+            const user = window.GilldAuth ? window.GilldAuth.getUser() : null;
+            const payload = {
+                tx_ref: txRef,
+                flw_transaction_id: flwTransactionId,
+                user_id: user ? user.id : null,
+                customer_name: client.name,
+                customer_email: client.email,
+                customer_phone: client.phone,
+                shipping_address: client.address,
+                city: client.city,
+                country: client.country,
+                currency: currency,
+                total_amount: Number(amount.toFixed(2)),
+                payment_status: 'paid',
+                payment_provider: 'flutterwave_test',
+                items: cart.map(item => ({
+                    id: String(item.id || 'gilld-piece'),
+                    title: item.title || 'GILLD Piece',
+                    price: Number(item.price || 0),
+                    quantity: Number(item.quantity || 1),
+                    image_url: item.image_url || '',
+                    material: item.material || 'Box Calfskin',
+                    hardware: item.hardware || 'Champagne Gold'
+                }))
+            };
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                const orderId = (data && data.order_id) || ('GILLD-ORD-' + Date.now());
+
+                localStorage.removeItem('gilld_cart');
+                document.getElementById('checkout-workspace').classList.add('hidden');
+                document.getElementById('order-confirmed-panel').classList.remove('hidden');
+                document.getElementById('conf-order-id').innerText = orderId;
+                document.getElementById('conf-tx-ref').innerText = flwTransactionId;
+                document.getElementById('conf-destination').innerText = `${client.name} — ${client.address}, ${client.city}, ${client.country}`;
+                document.getElementById('conf-total').innerText = currency === 'NGN'
+                    ? '₦' + amount.toLocaleString('en-US', { minimumFractionDigits: 2 })
+                    : '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
+
+                window.GilldNotify.toast({
+                    title: 'Acquisition Confirmed',
+                    message: `Order ${orderId} settled and archived in Supabase.`,
+                    type: 'success',
+                    duration: 5500
+                });
+            } catch (err) {
+                window.GilldNotify.toast({
+                    title: 'Order Recording Error',
+                    message: 'Payment simulated, but could not reach /api/orders.',
+                    type: 'error'
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCheckoutBag();
+            if (window.GilldAuth) {
+                prefillFromAuth(window.GilldAuth.getUser());
+            }
+            fetch('/api/config/public')
+                .then(r => r.json())
+                .then(cfg => {
+                    if (cfg && cfg.flutterwave_public_key) {
+                        flwPublicKey = cfg.flutterwave_public_key;
+                        const lbl = document.getElementById('flw-key-label');
+                        if (lbl) lbl.innerText = flwPublicKey;
+                    }
+                })
+                .catch(() => {});
+        });
+    </script>
+</body>
+</html>

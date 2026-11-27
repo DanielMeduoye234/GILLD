@@ -1,0 +1,25 @@
+name: Supabase 24/7 Keep-Alive Heartbeat
+
+on:
+  schedule:
+    # Runs every 2 days at 09:00 UTC so Supabase free-tier never auto-pauses
+    - cron: '0 9 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase GoTrue & PostgreSQL REST
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Set SUPABASE_URL and SUPABASE_ANON_KEY in GitHub Repository Secrets for automated pings."
+            exit 0
+          fi
+          curl -sf -H "apikey: $SUPABASE_ANON_KEY" "$SUPABASE_URL/auth/v1/health"
+          echo ""
+          curl -sf -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" "$SUPABASE_URL/rest/v1/" > /dev/null
+          echo "Supabase keep-alive heartbeat succeeded."

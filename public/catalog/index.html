@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curation Archives — GILLD Maison</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0E0D0C',
+                        noir: '#151413',
+                        espresso: '#1E1C1A',
+                        stone: '#2A2724',
+                        alabaster: '#FAF8F5',
+                        linen: '#F3F0EA',
+                        gilt: '#C5A880',
+                        'gilt-hover': '#D9BC94',
+                        brass: '#D4AF37'
+                    },
+                    fontFamily: {
+                        serif: ['Italiana', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    letterSpacing: {
+                        'ultra': '0.28em',
+                        'editorial': '0.18em'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="/assets/js/gilld-notify.js"></script>
+    <script src="/assets/js/gilld-auth.js"></script>
+    <script src="/assets/js/gilld-nav.js"></script>
+</head>
+<body class="bg-alabaster text-obsidian font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
+        <span class="text-white/65 truncate">Florentine Hand-Stitched Leatherwork · Worldwide Insured Courier</span>
+        <div class="hidden md:flex items-center space-x-6 text-white/70">
+            <a href="/sell" class="hover:text-gilt transition-colors">Consign a Bag</a>
+            <span class="text-white/20">|</span>
+            <a href="/admin" class="hover:text-gilt transition-colors">Atelier Access (/admin)</a>
+        </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header class="sticky top-0 z-40 bg-alabaster/90 backdrop-blur-md border-b border-stone/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-3 md:flex items-center justify-between">
+            <div class="flex items-center">
+                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden -ml-2">
+                    <span class="gilld-burger-bar"></span>
+                    <span class="gilld-burger-bar"></span>
+                </button>
+                <nav class="hidden md:flex items-center space-x-8 text-[12px] uppercase tracking-editorial font-medium">
+                    <a href="/catalog" class="text-gilt font-semibold">Curation</a>
+                    <a href="/#flow-section" class="hover:text-gilt transition-colors">3D Flow</a>
+                    <a href="/sell" class="hover:text-gilt transition-colors">Consign & Sell</a>
+                </nav>
+            </div>
+
+            <a href="/" class="flex flex-col items-center justify-self-center group text-center">
+                <div class="flex items-center space-x-1.5 sm:space-x-2">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-gilt transform group-hover:rotate-45 transition-transform duration-500" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5">
+                        <circle cx="50" cy="50" r="42" stroke="#C5A880" stroke-width="3" stroke-dasharray="2 3"/>
+                        <rect x="28" y="28" width="44" height="44" rx="6" stroke="#0E0D0C" stroke-width="4.5"/>
+                        <path d="M42 50H58M50 42V58" stroke="#C5A880" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                    <span class="font-serif text-2xl sm:text-3xl md:text-4xl tracking-ultra font-normal text-obsidian uppercase">GILLD</span>
+                </div>
+                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.28em] sm:tracking-[0.35em] text-stone/70 -mt-0.5 sm:-mt-1 font-sans">Maison de Maroquinerie</span>
+            </a>
+
+            <div class="flex items-center justify-end space-x-3 sm:space-x-5 text-[12px] uppercase tracking-editorial">
+                <div id="gilld-auth-slot" class="hidden md:flex items-center"></div>
+                <a href="/admin" class="hidden lg:inline-block px-3 py-1.5 border border-stone/20 text-[11px] hover:border-gilt hover:text-gilt transition-colors">
+                    Admin Portal
+                </a>
+                <a href="/checkout" class="flex items-center space-x-1.5 sm:space-x-2 hover:text-gilt transition-colors">
+                    <svg class="w-4 h-4 md:hidden text-obsidian" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    <span class="hidden md:inline font-serif text-sm">Bag</span>
+                    <span id="cart-counter" class="w-5 h-5 rounded-full bg-obsidian text-alabaster text-[10px] flex items-center justify-center font-sans">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">
+        <div class="border-b border-stone/10 pb-8 mb-10 flex flex-col md:flex-row justify-between items-start md:items-end">
+            <div>
+                <span class="text-[11px] uppercase tracking-editorial text-gilt font-semibold">Atelier Portfolio</span>
+                <h1 class="font-serif text-4xl sm:text-6xl text-obsidian uppercase mt-2">Curation Archive</h1>
+            </div>
+            <p class="text-xs text-stone/60 max-w-sm mt-4 md:mt-0 font-light">
+                Each creation is registered with full WebGL 3D inspection parameters and Florentine workshop certificate.
+            </p>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white p-6 border border-stone/10 mb-12 flex flex-wrap items-center justify-between gap-6 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 text-xs uppercase tracking-editorial">
+                <span class="text-stone/50 mr-2 text-[10px]">Filter:</span>
+                <button onclick="filterCategory(null, this)" class="cat-filter-btn px-3 py-1.5 bg-obsidian text-alabaster transition-colors">All Pieces</button>
+                <button onclick="filterCategory('Shoulder', this)" class="cat-filter-btn px-3 py-1.5 bg-linen text-stone/80 hover:text-obsidian transition-colors">Shoulder</button>
+                <button onclick="filterCategory('Tote', this)" class="cat-filter-btn px-3 py-1.5 bg-linen text-stone/80 hover:text-obsidian transition-colors">Tote</button>
+                <button onclick="filterCategory('Crossbody', this)" class="cat-filter-btn px-3 py-1.5 bg-linen text-stone/80 hover:text-obsidian transition-colors">Crossbody</button>
+                <button onclick="filterCategory('Clutch', this)" class="cat-filter-btn px-3 py-1.5 bg-linen text-stone/80 hover:text-obsidian transition-colors">Clutch</button>
+            </div>
+            <div class="flex items-center space-x-2 text-xs uppercase tracking-editorial text-stone/70">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span>3D Interactive Flow Enabled</span>
+            </div>
+        </div>
+
+        <div id="catalog-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-6 md:gap-10">
+            <!-- Dynamically populated via API -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-obsidian text-alabaster border-t border-white/10 py-12 mt-20 text-center text-xs text-white/50 uppercase tracking-editorial">
+        <p>&copy; 2026 GILLD Atelier. Maison de Maroquinerie Florence · Paris · New York.</p>
+    </footer>
+
+    <script>
+        let allProducts = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/products')
+                .then(r => r.json())
+                .then(data => {
+                    allProducts = data;
+                    renderProducts(allProducts);
+                })
+                .catch(() => {
+                    // Fallback local products
+                    allProducts = [
+                        { id: 'gilld-arcadian-crescent', title: 'The Arcadian Crescent', price: 1450, category: 'Shoulder', condition: 'Pristine Atelier', description: 'Continuous French box calf leather drape with gilded hardware.', image_url: '/assets/images/bags/arcadian-crescent.png' },
+                        { id: 'gilld-obelisk-trapeze', title: 'The Obelisk Trapeze Tote', price: 2180, category: 'Tote', condition: 'Pristine Atelier', description: 'Cantilevered architectural tote with rigid protective base studs.', image_url: '/assets/images/bags/obelisk-trapeze.png' },
+                        { id: 'gilld-monolith-baguette', title: 'The Monolith Baguette', price: 1250, category: 'Crossbody', condition: 'Pristine Atelier', description: 'Streamlined horizontal silhouette with magnetic envelope closure.', image_url: '/assets/images/bags/monolith-baguette.png' }
+                    ];
+                    renderProducts(allProducts);
+                });
+        });
+
+        function renderProducts(list) {
+            const grid = document.getElementById('catalog-grid');
+            if (!grid) return;
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="col-span-2 md:col-span-3 text-center py-20 text-stone/60 font-serif text-xl">No pieces matched selected filter.</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(item => `
+                <div class="group flex flex-col bg-white border border-stone/10 hover:border-gilt/60 transition-all duration-500 overflow-hidden shadow-sm">
+                    <div class="relative aspect-[4/5] bg-linen overflow-hidden">
+                        <img src="${item.image_url}" alt="${item.title}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" />
+                        <div class="absolute top-2 left-2 sm:top-4 sm:left-4 bg-obsidian/80 backdrop-blur-sm text-alabaster text-[8px] sm:text-[10px] tracking-editorial uppercase px-1.5 py-0.5 sm:px-2.5 sm:py-1">
+                            ${item.category || 'Piece'}
+                        </div>
+                        <a href="/product/${item.id}" class="absolute inset-0 bg-obsidian/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 sm:p-6 text-center">
+                            <span class="px-3 py-2 sm:px-6 sm:py-3 bg-alabaster text-obsidian uppercase tracking-editorial text-[10px] sm:text-xs font-semibold hover:bg-gilt transition-colors">
+                                Launch 3D &rarr;
+                            </span>
+                        </a>
+                    </div>
+                    <div class="p-3 sm:p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-baseline mb-1">
+                                <span class="text-[9px] sm:text-[10px] uppercase tracking-editorial text-stone/60">${item.brand || 'GILLD'}</span>
+                                <span class="hidden sm:inline-block text-[10px] uppercase tracking-editorial text-emerald-800 bg-emerald-50 px-2 py-0.5">${item.condition || 'Pristine'}</span>
+                            </div>
+                            <h3 class="font-serif text-base sm:text-2xl leading-snug text-obsidian group-hover:text-gilt transition-colors line-clamp-1 sm:line-clamp-none">
+                                <a href="/product/${item.id}">${item.title}</a>
+                            </h3>
+                            <p class="hidden sm:block text-xs text-stone/60 line-clamp-2 mt-2 font-light">${item.description || ''}</p>
+                        </div>
+                        <div class="mt-3 sm:mt-6 pt-2.5 sm:pt-4 border-t border-stone/10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
+                            <span class="font-serif text-sm sm:text-xl font-normal text-obsidian">$${item.price.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                            <button onclick='addToCart(${JSON.stringify({ id: item.id, title: item.title, price: item.price, image_url: item.image_url })})' class="text-left sm:text-right text-[10px] sm:text-xs uppercase tracking-editorial text-stone hover:text-gilt font-medium transition-colors">
+                                + Add to Bag
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(item) {
+            let cart = [];
+            try { cart = JSON.parse(localStorage.getItem('gilld_cart') || '[]'); } catch (e) {}
+            const idx = cart.findIndex(c => c.id === item.id);
+            if (idx >= 0) cart[idx].quantity = (cart[idx].quantity || 1) + 1;
+            else cart.push(Object.assign({ quantity: 1 }, item));
+            localStorage.setItem('gilld_cart', JSON.stringify(cart));
+            if (window.GilldNotify) {
+                window.GilldNotify.toast({
+                    title: 'Added to Your Bag',
+                    message: `${item.title} reserved. Proceeding to Flutterwave checkout...`,
+                    type: 'success',
+                    duration: 1800
+                });
+            }
+            setTimeout(() => { window.location.href = '/checkout'; }, 650);
+        }
+
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.cat-filter-btn').forEach(b => {
+                b.classList.remove('bg-obsidian', 'text-alabaster');
+                b.classList.add('bg-linen', 'text-stone/80');
+            });
+            btn.classList.add('bg-obsidian', 'text-alabaster');
+            btn.classList.remove('bg-linen', 'text-stone/80');
+
+            if (!cat) {
+                renderProducts(allProducts);
+            } else {
+                const filtered = allProducts.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase());
+                renderProducts(filtered);
+            }
+        }
+    </script>
+</body>
+</html>

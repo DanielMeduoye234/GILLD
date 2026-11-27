@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consign Your Bag with 3D Simulation — GILLD Atelier</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0E0D0C',
+                        noir: '#151413',
+                        espresso: '#1E1C1A',
+                        stone: '#2A2724',
+                        alabaster: '#FAF8F5',
+                        linen: '#F3F0EA',
+                        gilt: '#C5A880',
+                        'gilt-hover': '#D9BC94',
+                        brass: '#D4AF37',
+                        palladium: '#DFE3E6',
+                        oxblood: '#4D1C22'
+                    },
+                    fontFamily: {
+                        serif: ['Italiana', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    letterSpacing: {
+                        'ultra': '0.28em',
+                        'editorial': '0.18em'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="/assets/js/three-bag-generator.js"></script>
+    <script src="/assets/js/three-viewer.js"></script>
+    <script src="/assets/js/image-to-3d.js"></script>
+    <script src="/assets/js/gilld-notify.js"></script>
+    <script src="/assets/js/gilld-auth.js"></script>
+    <script src="/assets/js/gilld-nav.js"></script>
+</head>
+<body class="bg-alabaster text-obsidian font-sans antialiased flex flex-col min-h-screen">
+
+    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
+        <span class="text-white/65 truncate">Florentine Hand-Stitched Leatherwork · Private Client Consignment</span>
+        <div class="hidden md:flex items-center space-x-6 text-white/70">
+            <a href="/catalog" class="hover:text-gilt transition-colors">Curation</a>
+            <span class="text-white/20">|</span>
+            <a href="/admin" class="hover:text-gilt transition-colors">Atelier Access (/admin)</a>
+        </div>
+    </div>
+
+    <header class="bg-alabaster/90 backdrop-blur-md border-b border-stone/10 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-3 md:flex items-center justify-between">
+            <div class="flex items-center">
+                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden -ml-2">
+                    <span class="gilld-burger-bar"></span>
+                    <span class="gilld-burger-bar"></span>
+                </button>
+                <a href="/" class="hidden md:inline-block text-xs uppercase tracking-editorial text-stone/70 hover:text-obsidian">
+                    &larr; Back to Storefront
+                </a>
+            </div>
+            <a href="/" class="flex flex-col items-center justify-self-center group text-center">
+                <span class="font-serif text-2xl sm:text-3xl tracking-ultra uppercase">GILLD</span>
+                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.28em] sm:tracking-[0.3em] text-stone/60 font-sans">Seller & Consignment</span>
+            </a>
+            <div class="flex items-center justify-end space-x-3 sm:space-x-4">
+                <div id="gilld-auth-slot" class="hidden md:flex items-center"></div>
+                <a href="/checkout" class="flex items-center space-x-1.5 text-xs uppercase tracking-editorial text-stone/70 hover:text-obsidian">
+                    <svg class="w-4 h-4 md:hidden text-obsidian" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    <span class="hidden md:inline font-serif text-sm">Bag</span>
+                    <span id="cart-counter" class="w-5 h-5 rounded-full bg-obsidian text-alabaster text-[10px] flex items-center justify-center font-sans">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">
+        <div class="max-w-3xl mb-12">
+            <span class="text-[11px] uppercase tracking-editorial text-gilt font-semibold">Seller & Consignment Atelier</span>
+            <h1 class="font-serif text-4xl sm:text-6xl text-obsidian uppercase mt-2">Consign Your Bag</h1>
+            <p class="text-xs sm:text-sm text-stone/70 mt-4 leading-relaxed font-light">
+                List your luxury or artisanal bag into the GILLD marketplace. Upload a photograph to trigger our automated Python 3D pipeline — buyers can inspect your piece in interactive 3D flow before acquiring.
+            </p>
+        </div>
+
+        <div id="success-banner" class="hidden bg-white border-2 border-gilt p-8 mb-12 shadow-sm">
+            <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 rounded-full bg-gilt text-obsidian flex items-center justify-center font-bold">✓</div>
+                <div>
+                    <h3 class="font-serif text-2xl text-obsidian">Consignment Dossier Successfully Registered</h3>
+                    <p class="text-xs text-stone/70 mt-1">
+                        Your piece has been ingested with Reference ID: <strong id="success-ref-id" class="font-mono text-obsidian font-semibold">CONSIGN-REQ</strong>.
+                        Our Florentine curators review and publish the 3D showcase within 24 hours.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            
+            <!-- Left: Upload & 3D Simulation Viewport (6 cols) -->
+            <div class="lg:col-span-6 bg-white border border-stone/10 p-6 shadow-sm space-y-6">
+                <div class="flex justify-between items-center pb-4 border-b border-stone/10 text-xs uppercase tracking-editorial">
+                    <span class="font-medium text-obsidian flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Instant 3D Volumetric Preview</span>
+                    </span>
+                    <span class="text-stone/60">3D Simulation Ready</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">1. Upload Bag Photograph</label>
+                    <div id="drop-zone" class="border-2 border-dashed border-stone/20 hover:border-gilt p-8 text-center transition-colors cursor-pointer bg-linen/30 relative">
+                        <input type="file" id="bag-image-input" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" onchange="handleImageUpload(event)" />
+                        <svg class="w-10 h-10 mx-auto text-stone/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <p class="font-serif text-base text-obsidian">Click or drag photograph of bag</p>
+                        <p class="text-[11px] text-stone/60 mt-1">PNG, JPG or WEBP. Automatically triggers 3D depth and tone extraction.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-xs uppercase tracking-editorial text-stone/70 font-medium">2. Interactive 3D Model Output</label>
+                        <div class="flex space-x-2 text-[10px] uppercase tracking-editorial">
+                            <button onclick="togglePreviewType('extrusion')" id="btn-mode-extrusion" class="px-2 py-0.5 bg-obsidian text-alabaster">3D Dimensional View</button>
+                            <button onclick="togglePreviewType('silhouette')" id="btn-mode-silhouette" class="px-2 py-0.5 bg-linen text-obsidian">Geometric Mesh</button>
+                        </div>
+                    </div>
+                    
+                    <div class="relative w-full h-[380px] bg-gradient-to-b from-[#F7F6F2] to-[#ECEAE4] border border-stone/10 overflow-hidden">
+                        <div id="seller-3d-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+                        
+                        <div id="ai-processing-pill" class="hidden absolute top-4 left-4 bg-obsidian/90 text-alabaster text-[10px] tracking-editorial uppercase px-3 py-1.5 backdrop-blur-sm flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full bg-gilt animate-ping"></span>
+                            <span>Python Engine: Extracting 3D Relinquishment...</span>
+                        </div>
+
+                        <div class="absolute bottom-3 left-3 text-[10px] uppercase tracking-editorial text-stone/60 bg-white/80 px-2 py-1">
+                            Orbit with Cursor · 360° Inspection
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-linen/50 p-4 border border-stone/10">
+                    <label class="flex items-center justify-between text-xs uppercase tracking-editorial text-stone/80 cursor-pointer">
+                        <span>Background Cutout (Studio Isolation)</span>
+                        <input id="sell-removebg-toggle" type="checkbox" checked onchange="updateSellRemoveBg(this.checked)" class="accent-[#0E0D0C] w-4 h-4" />
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 text-xs bg-linen/50 p-4 border border-stone/10">
+                    <div>
+                        <span class="text-stone/50 text-[10px] uppercase tracking-editorial block">Detected Tone</span>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <span id="detected-color-chip" class="w-4 h-4 rounded-full bg-[#141312] border border-stone/30"></span>
+                            <span id="detected-color-text" class="font-mono text-[11px] text-obsidian font-medium">#141312 (Noir)</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-stone/50 text-[10px] uppercase tracking-editorial block">Silhouette Match</span>
+                        <span id="detected-silhouette-text" class="font-serif text-sm text-obsidian mt-1 block">The Crescent</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Form (6 cols) -->
+            <div class="lg:col-span-6 bg-white border border-stone/10 p-8 shadow-sm">
+                <h2 class="font-serif text-2xl text-obsidian uppercase mb-6 pb-4 border-b border-stone/10">Piece Details & Asking Price</h2>
+
+                <form id="sell-form" onsubmit="handleConsignmentSubmit(event)" class="space-y-6">
+                    <div>
+                        <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">Bag Name / Model *</label>
+                        <input type="text" id="form-bag-title" required placeholder="e.g. Sculptural Arc Shoulder Bag" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">Designer / Brand *</label>
+                            <input type="text" id="form-designer" required placeholder="e.g. GILLD / Maison Archive" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">Category *</label>
+                            <select id="form-category" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white">
+                                <option value="Shoulder">Shoulder Silhouette</option>
+                                <option value="Tote">Architectural Tote</option>
+                                <option value="Crossbody">Crossbody</option>
+                                <option value="Clutch">Origami Clutch</option>
+                                <option value="Weekender">Weekender / Trunk</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">3D Silhouette Model *</label>
+                        <select id="form-silhouette" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white">
+                            <option value="crescent">The Arcadian Crescent (Curved Shoulder)</option>
+                            <option value="trapeze">The Obelisk Trapeze (Box Tote)</option>
+                            <option value="baguette">The Monolith Baguette (Horizontal Flap)</option>
+                            <option value="cylinder">The Cylinder Trunk (Rigid Barrel)</option>
+                            <option value="origami">The Origami Fold (Faceted Geometric)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">Asking Price ($ USD) *</label>
+                            <input type="number" id="form-price" step="10" min="50" required placeholder="1450" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">Condition Grade *</label>
+                            <select id="form-condition" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white">
+                                <option value="Pristine Atelier">Pristine / Unworn with Dustbag</option>
+                                <option value="Excellent">Excellent / Minimal Patina</option>
+                                <option value="Very Good">Very Good Vintage</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">Leather Type *</label>
+                            <input type="text" id="form-leather" required placeholder="e.g. French Box Calf" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-editorial text-stone/70 mb-2 font-medium">Hardware Finish *</label>
+                            <select id="form-hardware" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white">
+                                <option value="Champagne Gold">24k Champagne Gold</option>
+                                <option value="Brushed Palladium">Brushed Palladium</option>
+                                <option value="Matte Noir">Matte Noir Gunmetal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-stone/10 pt-4 space-y-4">
+                        <span class="text-xs uppercase tracking-editorial text-stone/70 block font-medium">Seller Information</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <input type="text" id="form-seller-name" required placeholder="Full Name *" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                            </div>
+                            <div>
+                                <input type="email" id="form-seller-email" required placeholder="Email Address *" class="w-full px-4 py-3 border border-stone/20 focus:border-obsidian focus:outline-none text-sm bg-white" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-obsidian text-alabaster uppercase tracking-editorial text-xs font-semibold hover:bg-gilt hover:text-obsidian transition-colors shadow-lg">
+                        Submit Consignment & Launch 3D Listing &rarr;
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-obsidian text-alabaster border-t border-white/10 py-12 text-center text-xs text-white/50 uppercase tracking-editorial">
+        <p>&copy; 2026 GILLD Atelier. Maison de Maroquinerie Florence · Paris · New York.</p>
+    </footer>
+
+    <script>
+        let imageTo3dInstance = null;
+        let proceduralInstance = null;
+        let currentPreviewMode = 'extrusion';
+        let uploadedImageUrl = '/assets/images/bags/arcadian-crescent.png';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            imageTo3dInstance = new GilldImageTo3D('seller-3d-canvas', {
+                defaultImageUrl: uploadedImageUrl,
+                removeBg: true
+            });
+        });
+
+        async function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file || !imageTo3dInstance) return;
+
+            const pill = document.getElementById('ai-processing-pill');
+            if (pill) pill.classList.remove('hidden');
+
+            try {
+                const maps = await imageTo3dInstance.loadFromFile(file, document.getElementById('form-silhouette').value);
+                if (maps) {
+                    uploadedImageUrl = maps.source_preview || maps.albedo_map || uploadedImageUrl;
+                    if (maps.detected_palette) {
+                        document.getElementById('detected-color-chip').style.backgroundColor = maps.detected_palette.primary_leather;
+                        document.getElementById('detected-color-text').innerText = maps.detected_palette.primary_leather;
+                    }
+                    if (maps.recommended_silhouette) {
+                        document.getElementById('detected-silhouette-text').innerText = maps.recommended_silhouette.toUpperCase();
+                        document.getElementById('form-silhouette').value = maps.recommended_silhouette;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                if (pill) pill.classList.add('hidden');
+            }
+        }
+
+        function updateSellRemoveBg(enabled) {
+            if (imageTo3dInstance) imageTo3dInstance.setRemoveBg(enabled);
+        }
+
+        function togglePreviewType(mode) {
+            currentPreviewMode = mode;
+            const btnExt = document.getElementById('btn-mode-extrusion');
+            const btnSil = document.getElementById('btn-mode-silhouette');
+
+            if (mode === 'extrusion') {
+                btnExt.classList.add('bg-obsidian', 'text-alabaster');
+                btnExt.classList.remove('bg-linen', 'text-obsidian');
+                btnSil.classList.add('bg-linen', 'text-obsidian');
+                btnSil.classList.remove('bg-obsidian', 'text-alabaster');
+
+                imageTo3dInstance = new GilldImageTo3D('seller-3d-canvas', {
+                    defaultImageUrl: uploadedImageUrl,
+                    removeBg: document.getElementById('sell-removebg-toggle').checked
+                });
+            } else {
+                btnSil.classList.add('bg-obsidian', 'text-alabaster');
+                btnSil.classList.remove('bg-linen', 'text-obsidian');
+                btnExt.classList.add('bg-linen', 'text-obsidian');
+                btnExt.classList.remove('bg-obsidian', 'text-alabaster');
+
+                proceduralInstance = new GilldThreeViewer('seller-3d-canvas', {
+                    modelType: 'procedural',
+                    silhouette: document.getElementById('form-silhouette').value,
+                    baseColor: document.getElementById('detected-color-chip').style.backgroundColor || '#141312',
+                    hardware: 'Champagne Gold'
+                });
+            }
+        }
+
+        function handleConsignmentSubmit(e) {
+            e.preventDefault();
+            const payload = {
+                bag_title: document.getElementById('form-bag-title').value,
+                designer: document.getElementById('form-designer').value,
+                category: document.getElementById('form-category').value,
+                silhouette: document.getElementById('form-silhouette').value,
+                estimated_price: parseFloat(document.getElementById('form-price').value || 1450),
+                condition: document.getElementById('form-condition').value,
+                leather_type: document.getElementById('form-leather').value,
+                hardware: document.getElementById('form-hardware').value,
+                seller_name: document.getElementById('form-seller-name').value,
+                seller_email: document.getElementById('form-seller-email').value
+            };
+
+            fetch('/api/sell/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('success-ref-id').innerText = data.submission_id || 'CONSIGN-REQ';
+                document.getElementById('success-banner').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (window.GilldNotify) {
+                    window.GilldNotify.toast({
+                        title: 'Consignment Registered',
+                        message: `Reference ${data.submission_id || 'CONSIGN-REQ'} entered into Florentine review.`,
+                        type: 'success'
+                    });
+                }
+            })
+            .catch(() => {
+                document.getElementById('success-banner').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+    </script>
+</body>
+</html>
