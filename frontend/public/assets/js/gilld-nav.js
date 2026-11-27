@@ -25,6 +25,11 @@ window.GilldNav = (function() {
                 cursor: pointer;
                 padding: 0;
             }
+            @media (min-width: 768px) {
+                .gilld-burger {
+                    display: none !important;
+                }
+            }
             .gilld-burger-bar {
                 display: block;
                 width: 22px;

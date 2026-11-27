@@ -51,6 +51,9 @@ def _load_image_from_source(image_url: str) -> Image.Image:
         for cand in (local_pub, local_fe):
             if os.path.exists(cand):
                 return Image.open(cand)
+        vercel_host = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") or os.environ.get("VERCEL_URL")
+        if vercel_host:
+            image_url = f"https://{vercel_host}{image_url}"
 
     req = urllib.request.Request(
         image_url,
