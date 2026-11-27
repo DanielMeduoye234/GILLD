@@ -4,7 +4,7 @@ from typing import List, Optional, Dict, Any, Tuple
 from .models import Product, BagMaterial, ThreeDConfig
 from .supabase_client import rest_request
 
-DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+DATA_DIR = "/tmp/gilld_data" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(__file__), "data")
 DB_FILE = os.path.join(DATA_DIR, "products.json")
 SELLERS_FILE = os.path.join(DATA_DIR, "submissions.json")
 ORDERS_FILE = os.path.join(DATA_DIR, "orders.json")
@@ -215,16 +215,19 @@ INITIAL_PRODUCTS = [
 ]
 
 def ensure_data_files():
-    os.makedirs(DATA_DIR, exist_ok=True)
-    if not os.path.exists(DB_FILE):
-        with open(DB_FILE, "w", encoding="utf-8") as f:
-            json.dump(INITIAL_PRODUCTS, f, indent=2)
-    if not os.path.exists(SELLERS_FILE):
-        with open(SELLERS_FILE, "w", encoding="utf-8") as f:
-            json.dump([], f, indent=2)
-    if not os.path.exists(ORDERS_FILE):
-        with open(ORDERS_FILE, "w", encoding="utf-8") as f:
-            json.dump([], f, indent=2)
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        if not os.path.exists(DB_FILE):
+            with open(DB_FILE, "w", encoding="utf-8") as f:
+                json.dump(INITIAL_PRODUCTS, f, indent=2)
+        if not os.path.exists(SELLERS_FILE):
+            with open(SELLERS_FILE, "w", encoding="utf-8") as f:
+                json.dump([], f, indent=2)
+        if not os.path.exists(ORDERS_FILE):
+            with open(ORDERS_FILE, "w", encoding="utf-8") as f:
+                json.dump([], f, indent=2)
+    except OSError:
+        pass
 
 
 def _normalize_products(products: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], bool]:
@@ -285,8 +288,11 @@ def get_product_by_id(product_id: str) -> Optional[Dict[str, Any]]:
 
 def save_products(products: List[Dict[str, Any]]):
     ensure_data_files()
-    with open(DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(products, f, indent=2)
+    try:
+        with open(DB_FILE, "w", encoding="utf-8") as f:
+            json.dump(products, f, indent=2)
+    except OSError:
+        pass
 
 
 def add_product(product_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -356,8 +362,11 @@ def add_seller_submission(submission: Dict[str, Any]) -> Dict[str, Any]:
         submissions = []
 
     submissions.insert(0, submission)
-    with open(SELLERS_FILE, "w", encoding="utf-8") as f:
-        json.dump(submissions, f, indent=2)
+    try:
+        with open(SELLERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(submissions, f, indent=2)
+    except OSError:
+        pass
     return submission
 
 
@@ -383,8 +392,11 @@ def add_order(order_data: Dict[str, Any]) -> Dict[str, Any]:
         orders = []
 
     orders.insert(0, order_data)
-    with open(ORDERS_FILE, "w", encoding="utf-8") as f:
-        json.dump(orders, f, indent=2)
+    try:
+        with open(ORDERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(orders, f, indent=2)
+    except OSError:
+        pass
 
     if st in (200, 201) and isinstance(data, list) and len(data) > 0:
         return data[0]

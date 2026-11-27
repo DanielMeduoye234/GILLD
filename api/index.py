@@ -4,7 +4,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 import os
 
-from .routes import products, threed, admin, sell, auth, orders, keepalive
+try:
+    from .routes import products, threed, admin, sell, auth, orders, keepalive
+except ImportError:
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from api.routes import products, threed, admin, sell, auth, orders, keepalive
 
 app = FastAPI(
     title="GILLD Atelier API",

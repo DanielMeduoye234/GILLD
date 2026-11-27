@@ -14,7 +14,7 @@ router = APIRouter(prefix="/threed", tags=["3D"])
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PUBLIC_DIR = os.path.join(ROOT_DIR, "public")
-MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "models")
+MODELS_DIR = "/tmp/gilld_models" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "models")
 
 # In-memory cache keyed by (image_url, remove_bg)
 _RECONSTRUCT_CACHE: Dict[Tuple[str, bool], Dict[str, Any]] = {}
