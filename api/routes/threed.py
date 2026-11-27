@@ -22,7 +22,7 @@ _RECONSTRUCT_CACHE: Dict[Tuple[str, bool], Dict[str, Any]] = {}
 
 def _encode_png_data_uri(img: Image.Image) -> str:
     buf = io.BytesIO()
-    img.save(buf, format="PNG", optimize=True)
+    img.save(buf, format="PNG", compress_level=4)
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
     return f"data:image/png;base64,{b64}"
 

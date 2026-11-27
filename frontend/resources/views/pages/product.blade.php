@@ -17,7 +17,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
         
         <!-- Left: Pure Luxury Spatial 3D Stage (7 Columns) -->
-        <div class="lg:col-span-7 bg-white border border-stone/10 p-4 sm:p-8 shadow-sm">
+        <div class="lg:col-span-7 min-w-0 bg-white border border-stone/10 p-4 sm:p-8 shadow-sm">
             
             <div class="flex justify-between items-center mb-4 pb-4 border-b border-stone/10 text-[10px] sm:text-[11px] uppercase tracking-editorial">
                 <div class="flex items-center space-x-2">
@@ -33,44 +33,44 @@
             </div>
 
             <!-- Quiet Hairline Studio Control Bar Below Stage -->
-            <div class="mt-5 pt-5 border-t border-stone/10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase tracking-editorial">
-                <div class="flex items-center space-x-1.5">
-                    <span class="text-stone/50 mr-1.5">Atmosphere:</span>
-                    <button onclick="setStudioLight('daylight', this)" class="light-btn px-3 py-1.5 bg-obsidian text-alabaster transition-colors">Daylight</button>
-                    <button onclick="setStudioLight('golden', this)" class="light-btn px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Golden Hour</button>
-                    <button onclick="setStudioLight('noir', this)" class="light-btn px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Darkroom</button>
+            <div class="mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-stone/10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4 text-[10px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-editorial">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-stone/50 mr-1">Atmosphere:</span>
+                    <button onclick="setStudioLight('daylight', this)" class="light-btn whitespace-nowrap px-2.5 sm:px-3 py-1.5 bg-obsidian text-alabaster transition-colors">Daylight</button>
+                    <button onclick="setStudioLight('golden', this)" class="light-btn whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Golden Hour</button>
+                    <button onclick="setStudioLight('noir', this)" class="light-btn whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Darkroom</button>
                 </div>
 
-                <div class="flex items-center space-x-2">
-                    <button id="autorotate-btn" onclick="toggleViewerRotation()" class="px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="autorotate-btn" onclick="toggleViewerRotation()" class="whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
                         Auto-Sway: ON
                     </button>
-                    <button onclick="resetViewerAngle()" class="px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
+                    <button onclick="resetViewerAngle()" class="whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
                         Reset View
                     </button>
                 </div>
             </div>
 
             <!-- Dimensions Calipers Readout -->
-            <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-stone/10 text-center text-xs uppercase tracking-editorial">
-                <div class="bg-linen/60 p-3.5">
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-stone/10 text-center text-xs uppercase tracking-editorial">
+                <div class="bg-linen/60 p-2.5 sm:p-3.5">
                     <span class="text-stone/50 block text-[10px]">Width</span>
-                    <span class="font-serif text-lg text-obsidian mt-0.5 block">{{ $product['threed_config']['dimensions_cm']['width'] ?? '28.0' }} cm</span>
+                    <span class="font-serif text-base sm:text-lg text-obsidian mt-0.5 block">{{ $product['threed_config']['dimensions_cm']['width'] ?? '28.0' }} cm</span>
                 </div>
-                <div class="bg-linen/60 p-3.5">
+                <div class="bg-linen/60 p-2.5 sm:p-3.5">
                     <span class="text-stone/50 block text-[10px]">Height</span>
-                    <span class="font-serif text-lg text-obsidian mt-0.5 block">{{ $product['threed_config']['dimensions_cm']['height'] ?? '19.5' }} cm</span>
+                    <span class="font-serif text-base sm:text-lg text-obsidian mt-0.5 block">{{ $product['threed_config']['dimensions_cm']['height'] ?? '19.5' }} cm</span>
                 </div>
-                <div class="bg-linen/60 p-3.5">
+                <div class="bg-linen/60 p-2.5 sm:p-3.5">
                     <span class="text-stone/50 block text-[10px]">Depth</span>
-                    <span class="font-serif text-lg text-obsidian mt-0.5 block">{{ $product['threed_config']['dimensions_cm']['depth'] ?? '8.0' }} cm</span>
+                    <span class="font-serif text-base sm:text-lg text-obsidian mt-0.5 block">{{ $product['threed_config']['dimensions_cm']['depth'] ?? '8.0' }} cm</span>
                 </div>
             </div>
 
         </div>
 
         <!-- Right: Editorial Product Details & Purchase Controls (5 Columns) -->
-        <div class="lg:col-span-5 space-y-8">
+        <div class="lg:col-span-5 min-w-0 space-y-8">
             
             <div class="border-b border-stone/10 pb-6">
                 <div class="flex justify-between items-center mb-3">

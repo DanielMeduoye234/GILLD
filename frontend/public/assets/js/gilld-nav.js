@@ -12,6 +12,10 @@ window.GilldNav = (function() {
     function injectStyles() {
         if (document.getElementById('gilld-nav-styles')) return;
         const css = `
+            html, body {
+                overflow-x: clip;
+                max-width: 100%;
+            }
             .gilld-burger {
                 width: 40px;
                 height: 40px;

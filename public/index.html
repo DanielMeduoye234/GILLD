@@ -65,8 +65,8 @@
 <body class="bg-alabaster text-obsidian font-sans antialiased selection:bg-gilt selection:text-obsidian flex flex-col min-h-screen grain-overlay">
 
     <!-- Top Atelier Announcement Bar -->
-    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
-        <span class="text-white/65 truncate">Florentine Hand-Stitched Leatherwork · Worldwide Insured Courier</span>
+    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-[0.08em] sm:tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
+        <span class="text-white/65 truncate min-w-0 max-w-full block">Florentine Hand-Stitched Leatherwork · Worldwide Insured Courier</span>
         <div class="hidden md:flex items-center space-x-6 text-white/70">
             <a href="/sell" class="hover:text-gilt transition-colors">Consign a Bag</a>
         </div>
@@ -74,11 +74,11 @@
 
     <!-- Editorial Navigation Bar -->
     <header class="sticky top-0 z-40 bg-alabaster/90 backdrop-blur-md border-b border-stone/10 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-3 md:flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-[44px_1fr_44px] md:flex items-center justify-between">
             
             <!-- Mobile Hamburger + Desktop Links -->
             <div class="flex items-center">
-                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden -ml-2">
+                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden">
                     <span class="gilld-burger-bar"></span>
                     <span class="gilld-burger-bar"></span>
                 </button>
@@ -100,7 +100,7 @@
                     </svg>
                     <span class="font-serif text-2xl sm:text-3xl md:text-4xl tracking-ultra font-normal text-obsidian uppercase">GILLD</span>
                 </div>
-                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.28em] sm:tracking-[0.35em] text-stone/70 -mt-0.5 sm:-mt-1 font-sans">Maison de Maroquinerie</span>
+                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.22em] sm:tracking-[0.35em] text-stone/70 -mt-0.5 sm:-mt-1 font-sans whitespace-nowrap">Maison de Maroquinerie</span>
             </a>
 
             <!-- Right Controls -->

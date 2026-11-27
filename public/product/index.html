@@ -51,17 +51,17 @@
 </head>
 <body class="bg-alabaster text-obsidian font-sans antialiased flex flex-col min-h-screen">
 
-    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
-        <span class="text-white/65 truncate">Florentine Hand-Stitched Leatherwork · Worldwide Insured Courier</span>
+    <div class="bg-obsidian text-alabaster text-[9px] sm:text-[11px] tracking-[0.08em] sm:tracking-editorial py-2 px-4 sm:px-6 flex justify-center md:justify-between items-center border-b border-white/5 uppercase text-center">
+        <span class="text-white/65 truncate min-w-0 max-w-full block">Florentine Hand-Stitched Leatherwork · Worldwide Insured Courier</span>
         <div class="hidden md:flex items-center space-x-6 text-white/70">
             <a href="/sell" class="hover:text-gilt transition-colors">Consign a Bag</a>
         </div>
     </div>
 
     <header class="bg-alabaster/90 backdrop-blur-md border-b border-stone/10 sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-3 md:flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 grid grid-cols-[44px_1fr_44px] md:flex items-center justify-between">
             <div class="flex items-center">
-                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden -ml-2">
+                <button type="button" data-gilld-burger onclick="window.GilldNav.toggle()" aria-label="Open Navigation" aria-expanded="false" class="gilld-burger md:hidden">
                     <span class="gilld-burger-bar"></span>
                     <span class="gilld-burger-bar"></span>
                 </button>
@@ -79,7 +79,7 @@
                     </svg>
                     <span class="font-serif text-2xl sm:text-3xl md:text-4xl tracking-ultra uppercase">GILLD</span>
                 </div>
-                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.28em] sm:tracking-[0.3em] text-stone/60 font-sans">Maison de Maroquinerie</span>
+                <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.22em] sm:tracking-[0.3em] text-stone/60 font-sans whitespace-nowrap">Maison de Maroquinerie</span>
             </a>
 
             <div class="flex items-center justify-end space-x-3 sm:space-x-5 text-[12px] uppercase tracking-editorial">
@@ -99,7 +99,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
             
             <!-- Left: Pure Luxury Spatial 3D Stage (7 cols) -->
-            <div class="lg:col-span-7 bg-white border border-stone/10 p-4 sm:p-8 shadow-sm">
+            <div class="lg:col-span-7 min-w-0 bg-white border border-stone/10 p-4 sm:p-8 shadow-sm">
                 <div class="flex justify-between items-center mb-4 pb-4 border-b border-stone/10 text-[10px] sm:text-[11px] uppercase tracking-editorial">
                     <div class="flex items-center space-x-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-gilt"></span>
@@ -114,43 +114,43 @@
                 </div>
 
                 <!-- Quiet Hairline Studio Control Bar Below Stage -->
-                <div class="mt-5 pt-5 border-t border-stone/10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase tracking-editorial">
-                    <div class="flex items-center space-x-1.5">
-                        <span class="text-stone/50 mr-1.5">Atmosphere:</span>
-                        <button onclick="setStudioLight('daylight', this)" class="light-btn px-3 py-1.5 bg-obsidian text-alabaster transition-colors">Daylight</button>
-                        <button onclick="setStudioLight('golden', this)" class="light-btn px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Golden Hour</button>
-                        <button onclick="setStudioLight('noir', this)" class="light-btn px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Darkroom</button>
+                <div class="mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-stone/10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4 text-[10px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-editorial">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-stone/50 mr-1">Atmosphere:</span>
+                        <button onclick="setStudioLight('daylight', this)" class="light-btn whitespace-nowrap px-2.5 sm:px-3 py-1.5 bg-obsidian text-alabaster transition-colors">Daylight</button>
+                        <button onclick="setStudioLight('golden', this)" class="light-btn whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Golden Hour</button>
+                        <button onclick="setStudioLight('noir', this)" class="light-btn whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">Darkroom</button>
                     </div>
 
-                    <div class="flex items-center space-x-2">
-                        <button id="autorotate-btn" onclick="toggleViewerRotation()" class="px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="autorotate-btn" onclick="toggleViewerRotation()" class="whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
                             Auto-Sway: ON
                         </button>
-                        <button onclick="resetViewerAngle()" class="px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
+                        <button onclick="resetViewerAngle()" class="whitespace-nowrap px-2.5 sm:px-3 py-1.5 border border-stone/20 text-stone/80 hover:border-obsidian transition-colors">
                             Reset View
                         </button>
                     </div>
                 </div>
 
                 <!-- Architectural Dimension Calipers -->
-                <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-stone/10 text-center text-xs uppercase tracking-editorial">
-                    <div class="bg-linen/60 p-3.5">
+                <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-stone/10 text-center text-xs uppercase tracking-editorial">
+                    <div class="bg-linen/60 p-2.5 sm:p-3.5">
                         <span class="text-stone/50 block text-[10px]">Width</span>
-                        <span id="caliper-width" class="font-serif text-lg text-obsidian mt-0.5 block">28.0 cm</span>
+                        <span id="caliper-width" class="font-serif text-base sm:text-lg text-obsidian mt-0.5 block">28.0 cm</span>
                     </div>
-                    <div class="bg-linen/60 p-3.5">
+                    <div class="bg-linen/60 p-2.5 sm:p-3.5">
                         <span class="text-stone/50 block text-[10px]">Height</span>
-                        <span id="caliper-height" class="font-serif text-lg text-obsidian mt-0.5 block">19.5 cm</span>
+                        <span id="caliper-height" class="font-serif text-base sm:text-lg text-obsidian mt-0.5 block">19.5 cm</span>
                     </div>
-                    <div class="bg-linen/60 p-3.5">
+                    <div class="bg-linen/60 p-2.5 sm:p-3.5">
                         <span class="text-stone/50 block text-[10px]">Depth</span>
-                        <span id="caliper-depth" class="font-serif text-lg text-obsidian mt-0.5 block">8.0 cm</span>
+                        <span id="caliper-depth" class="font-serif text-base sm:text-lg text-obsidian mt-0.5 block">8.0 cm</span>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Pure Luxury Editorial Details (5 cols) -->
-            <div class="lg:col-span-5 space-y-8">
+            <div class="lg:col-span-5 min-w-0 space-y-8">
                 <div class="border-b border-stone/10 pb-6">
                     <div class="flex justify-between items-center mb-3">
                         <span id="prod-kicker" class="text-[11px] uppercase tracking-editorial text-gilt font-semibold">GILLD Atelier</span>
