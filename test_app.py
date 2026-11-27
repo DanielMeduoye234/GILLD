@@ -150,6 +150,29 @@ def run_tests():
             assert "toggleAdminSidebar()" in f.read(), f"Missing admin mobile sidebar toggle in {af}"
     print("[PASS] Admin mobile sidebar drawer & toggle verified across all views")
 
+    # 7c. Verify Admin links are hidden from public Storefront views
+    storefront_files = [
+        os.path.join(public_dir, "index.html"),
+        os.path.join(public_dir, "catalog/index.html"),
+        os.path.join(public_dir, "product/index.html"),
+        os.path.join(public_dir, "sell/index.html"),
+        os.path.join(public_dir, "checkout/index.html"),
+        os.path.join(public_dir, "assets/js/gilld-nav.js"),
+        os.path.join(frontend_dir, "resources/views/layouts/app.blade.php"),
+        os.path.join(frontend_dir, "resources/views/pages/home.blade.php"),
+        os.path.join(frontend_dir, "resources/views/pages/catalog.blade.php"),
+        os.path.join(frontend_dir, "resources/views/pages/product.blade.php"),
+        os.path.join(frontend_dir, "resources/views/pages/sell.blade.php"),
+        os.path.join(frontend_dir, "resources/views/pages/checkout.blade.php"),
+    ]
+    for sf in storefront_files:
+        with open(sf, "r", encoding="utf-8") as f:
+            stxt = f.read()
+            assert 'href="/admin"' not in stxt, f"Visible /admin link found in storefront file {sf}"
+            assert "Admin Portal" not in stxt, f"Visible Admin Portal label found in storefront file {sf}"
+            assert "Atelier Admin" not in stxt, f"Visible Atelier Admin label found in storefront file {sf}"
+    print("[PASS] Admin portal links removed from all public Storefront views")
+
     # 8. Check Supabase Config, Keep-Alive Heartbeat, Orders & Workflow
     root_dir = os.path.dirname(__file__)
     for req_file in [".env", ".env.example", ".gitignore", "supabase/schema.sql", ".github/workflows/supabase-keepalive.yml"]:

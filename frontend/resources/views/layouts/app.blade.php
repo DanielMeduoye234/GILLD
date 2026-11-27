@@ -86,8 +86,6 @@
         <span class="text-white/65 truncate">Florentine Hand-Stitched Leatherwork · Worldwide Insured Courier</span>
         <div class="hidden md:flex items-center space-x-6 text-white/70">
             <a href="/sell" class="hover:text-gilt transition-colors">Consign a Bag</a>
-            <span class="text-white/20">|</span>
-            <a href="/admin" class="hover:text-gilt transition-colors">Atelier Access (/admin)</a>
         </div>
     </div>
 
@@ -122,12 +120,9 @@
                 <span class="text-[7px] sm:text-[9px] uppercase tracking-[0.28em] sm:tracking-[0.35em] text-stone/70 -mt-0.5 sm:-mt-1 font-sans">Maison de Maroquinerie</span>
             </a>
 
-            <!-- Right Controls: Auth + Admin + Bag -->
+            <!-- Right Controls: Auth + Bag -->
             <div class="flex items-center justify-end space-x-3 sm:space-x-5 text-[12px] uppercase tracking-editorial">
                 <div id="gilld-auth-slot" class="hidden md:flex items-center"></div>
-                <a href="/admin" class="hidden lg:inline-block px-3 py-1.5 border border-stone/20 text-[11px] hover:border-gilt hover:text-gilt transition-colors">
-                    Admin Portal
-                </a>
                 <a href="/checkout" class="flex items-center space-x-1.5 sm:space-x-2 hover:text-gilt transition-colors focus:outline-none">
                     <svg class="w-4 h-4 md:hidden text-obsidian" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
@@ -205,13 +200,12 @@
                     </ul>
                 </div>
 
-                <!-- Selling & Admin -->
+                <!-- Selling & Atelier -->
                 <div>
                     <h4 class="text-xs uppercase tracking-editorial text-gilt mb-4 font-semibold">Consignment & Atelier</h4>
                     <ul class="space-y-2.5 text-xs text-white/70">
                         <li><a href="/sell" class="hover:text-alabaster transition-colors">Consign With 3D Preview</a></li>
-                        <li><a href="/admin" class="hover:text-alabaster transition-colors">Admin Dashboard (/admin)</a></li>
-                        <li><a href="/admin/create" class="hover:text-alabaster transition-colors">Add Product / 2D-to-3D</a></li>
+                        <li><a href="/catalog" class="hover:text-alabaster transition-colors">Explore Full Curation</a></li>
                         <li><span class="text-white/40">Authentication Standards</span></li>
                     </ul>
                 </div>

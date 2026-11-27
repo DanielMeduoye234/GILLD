@@ -128,13 +128,6 @@ window.GilldNav = (function() {
                 </nav>
 
                 <div id="gilld-mobile-auth-box" class="bg-white/5 border border-white/10 p-4 space-y-3"></div>
-
-                <div class="pt-1">
-                    <a href="/admin" onclick="window.GilldNav.close()" class="inline-flex items-center space-x-2 text-[10px] uppercase tracking-[0.22em] text-white/60 hover:text-[#C5A880] transition-colors">
-                        <span>Atelier Admin (/admin)</span>
-                        <span>&rarr;</span>
-                    </a>
-                </div>
             </div>
 
             <div class="p-6 border-t border-white/10 text-[10px] uppercase tracking-[0.22em] text-white/40 space-y-1">

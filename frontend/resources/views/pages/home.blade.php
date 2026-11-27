@@ -164,8 +164,8 @@
                 <a href="/sell" class="px-8 py-3.5 bg-gilt text-obsidian uppercase tracking-editorial text-xs font-semibold hover:bg-gilt-hover transition-colors">
                     Consign a Bag &rarr;
                 </a>
-                <a href="/admin" class="px-6 py-3.5 border border-white/20 uppercase tracking-editorial text-xs hover:border-gilt hover:text-gilt transition-colors">
-                    Admin Inventory Portal
+                <a href="/catalog" class="px-6 py-3.5 border border-white/20 uppercase tracking-editorial text-xs hover:border-gilt hover:text-gilt transition-colors">
+                    Explore 3D Curation
                 </a>
             </div>
         </div>
